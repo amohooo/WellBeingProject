@@ -23,8 +23,7 @@ public class DataBaseConnection {
     private static final String DATABASE_URL = "jdbc:mysql://127.0.0.1:3306/"; // Localhost
     private static final String DATABASE_NAME = "WellBeing"; // Database name
     private static final String DATABASE_USER = "cab302"; // Database user
-    private static final String DATABASE_PASSWORD = "cab302"; // Database password
-    // Environment variable fallback settings
+    // Environment variables: DB_PASS is required, the others override the defaults above
     private static final String ENV_DATABASE_URL = System.getenv("DB_URL"); // Database URL
     private static final String ENV_DATABASE_USER = System.getenv("DB_USER"); // Database user
     private static final String ENV_DATABASE_PASSWORD = System.getenv("DB_PASS"); // Database password
@@ -45,12 +44,23 @@ public class DataBaseConnection {
         return instance;
     }
 
+    private static String databaseUser() {
+        return (ENV_DATABASE_USER != null) ? ENV_DATABASE_USER : DATABASE_USER;
+    }
+
+    private static String databasePassword() {
+        if (ENV_DATABASE_PASSWORD == null) {
+            throw new IllegalStateException("Set the DB_PASS environment variable to your MySQL password");
+        }
+        return ENV_DATABASE_PASSWORD;
+    }
+
     /**
      * This method is used to create the database if it doesn't exist.
      */
     public void createDatabase() {
         // Use try-with-resources to ensure the connection is closed
-        try (Connection conn = DriverManager.getConnection(DATABASE_URL, DATABASE_USER, DATABASE_PASSWORD);
+        try (Connection conn = DriverManager.getConnection(DATABASE_URL, databaseUser(), databasePassword());
              Statement stmt = conn.createStatement()) {
             stmt.executeUpdate("CREATE DATABASE IF NOT EXISTS " + DATABASE_NAME);
             System.out.println("Database '" + DATABASE_NAME + "' created or already exists.");
@@ -67,13 +77,11 @@ public class DataBaseConnection {
      */
     public Connection getConnection() {
         String databaseUrl = (ENV_DATABASE_URL != null) ? ENV_DATABASE_URL : DATABASE_URL + DATABASE_NAME; // Append database name
-        String databaseUser = (ENV_DATABASE_USER != null) ? ENV_DATABASE_USER : DATABASE_USER; // Use environment variable if set
-        String databasePass = (ENV_DATABASE_PASSWORD != null) ? ENV_DATABASE_PASSWORD : DATABASE_PASSWORD; // Use environment variable if set
         // Use try-with-resources to ensure the connection is closed
         try {
             if (databaseLink == null || databaseLink.isClosed() || !databaseLink.isValid(5)) {
                 createDatabase(); // Ensure the database is created first
-                databaseLink = DriverManager.getConnection(databaseUrl, databaseUser, databasePass);
+                databaseLink = DriverManager.getConnection(databaseUrl, databaseUser(), databasePassword());
                 System.out.println("Connected to database successfully.");
             }
         } catch (SQLException e) {
