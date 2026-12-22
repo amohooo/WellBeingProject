@@ -52,7 +52,7 @@ public class RegisterControllerUnitTest {
             registerController = new RegisterController();
         });
 
-        realTestDbConnection = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/wellbeing", "cab302", "cab302");
+        realTestDbConnection = DriverManager.getConnection("jdbc:mysql://127.0.0.1:3306/wellbeing", "cab302", System.getenv("DB_PASS"));
     }
 
     private void setInitialData() throws SQLException {

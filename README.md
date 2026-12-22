@@ -8,6 +8,14 @@
 # Shuo Sun
 # Josna Jose
 
+# Database setup
+
+The app connects to MySQL on `127.0.0.1:3306` as the user `cab302`. Set these environment variables before you start it:
+
+- `DB_PASS` (required): the MySQL password
+- `DB_USER` (optional): a different MySQL user
+- `DB_URL` (optional): a different JDBC URL, including the database name
+
 # 1.1 Project Brief and Requirements
 
 #  Mindful Browser
